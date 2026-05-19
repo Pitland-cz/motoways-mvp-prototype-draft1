@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Motoways MVP — clickable prototype (Brand v3.0)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@1,700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --motoways-ink:#0a0a0a;
+  --motoways-ink-soft:#1d1d1b;
+  --motoways-lime:#c6ff00;
+  --motoways-paper:#fafaf7;
+  --motoways-fog:#f0eeea;
+  --motoways-stone:#7a7770;
+  --motoways-halo-light:rgba(29,29,27,0.16);
+  --motoways-halo-dark:rgba(198,255,0,0.22);
+  --signal-success:#1F8A5B;
+  --signal-info:#2A6FDB;
+  --signal-warn:#FF8A3D;
+  --signal-error:#E23B3B;
+  --motoways-font-display:'Poppins','Inter',system-ui,sans-serif;
+  --motoways-font-body:'Inter',system-ui,sans-serif;
+  --motoways-font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:22.5%;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#222;
+  font-family:var(--motoways-font-body);
+  color:var(--motoways-ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:24px 12px 96px;
+  gap:16px;
+}
+.legend{
+  color:#bbb;font-family:var(--motoways-font-mono);font-size:11px;
+  letter-spacing:0.18em;text-transform:uppercase;text-align:center;
+  max-width:380px;line-height:1.6;
+}
+.legend a{color:var(--motoways-lime);text-decoration:none}
+.phone{
+  width:393px;height:852px;
+  border-radius:54px;
+  background:var(--motoways-paper);
+  position:relative;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.45), inset 0 0 0 6px #111;
+  isolation:isolate;
+}
+.phone.dark{background:var(--motoways-ink)}
+.notch{
+  position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:126px;height:34px;background:#111;border-radius:20px;z-index:30;
+}
+.status-bar{
+  position:absolute;top:0;left:0;right:0;height:54px;z-index:20;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 32px 0;
+  font-family:var(--motoways-font-body);font-weight:600;font-size:15px;
+  color:var(--motoways-ink);
+  pointer-events:none;
+}
+.phone.dark .status-bar{color:var(--motoways-paper)}
+.status-bar .right{display:flex;gap:5px;align-items:center;font-size:13px}
+.screen{
+  position:absolute;inset:0;
+  display:none;
+  flex-direction:column;
+  padding:54px 0 0;
+}
+.screen.on{display:flex}
+.screen.dark{background:var(--motoways-ink);color:var(--motoways-paper)}
+.screen.paper{background:var(--motoways-paper);color:var(--motoways-ink)}
+.screen.fog{background:var(--motoways-fog);color:var(--motoways-ink)}
+
+/* Header */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  height:48px;padding:0 20px;
+}
+.topbar .back{
+  width:40px;height:40px;border-radius:50%;
+  border:1.5px solid var(--motoways-ink);
+  display:flex;align-items:center;justify-content:center;
+  background:transparent;cursor:pointer;color:inherit;
+}
+.screen.dark .topbar .back{border-color:var(--motoways-paper)}
+.topbar .eyebrow{
+  font-family:var(--motoways-font-mono);font-size:10px;
+  letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--motoways-stone);
+}
+.topbar .menu{width:40px;text-align:right;color:var(--motoways-stone);font-weight:700}
+
+/* Type scale (token-exact) */
+.display{font-family:var(--motoways-font-display);font-weight:700;font-style:italic;font-size:96px;line-height:0.92;letter-spacing:-0.03em}
+.h1{font-family:var(--motoways-font-display);font-weight:700;font-style:italic;font-size:42px;line-height:1.02;letter-spacing:-0.015em}
+.h2{font-family:var(--motoways-font-display);font-weight:700;font-style:italic;font-size:24px;line-height:1.1;letter-spacing:-0.01em}
+.h3{font-family:var(--motoways-font-body);font-weight:600;font-size:14px;line-height:1.3}
+.body{font-family:var(--motoways-font-body);font-weight:400;font-size:11px;line-height:1.45;color:var(--motoways-stone)}
+.body-ink{font-family:var(--motoways-font-body);font-weight:400;font-size:11px;line-height:1.45;color:var(--motoways-ink)}
+.eyebrow{font-family:var(--motoways-font-mono);font-weight:500;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--motoways-stone)}
+
+/* Buttons */
+.cta{
+  display:flex;align-items:center;justify-content:center;
+  height:56px;border-radius:16px;
+  background:var(--motoways-ink);color:var(--motoways-paper);
+  font-family:var(--motoways-font-body);font-weight:700;font-size:16px;
+  letter-spacing:0.01em;
+  border:none;cursor:pointer;width:100%;
+  transition:transform 0.05s;
+}
+.cta:active{transform:scale(0.99)}
+.cta.lime{background:var(--motoways-lime);color:var(--motoways-ink)}
+.cta.ghost{background:transparent;color:var(--motoways-ink);border:1.5px solid var(--motoways-ink)}
+.screen.dark .cta.ghost{color:var(--motoways-paper);border-color:var(--motoways-paper)}
+.cta.sm{height:44px;font-size:14px;border-radius:12px}
+
+/* Padding wrap */
+.wrap{padding:8px 24px 24px;flex:1;display:flex;flex-direction:column}
+.wrap-tight{padding:8px 20px}
+
+/* Flow indicator */
+.flow-dots{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.flow-dots .d{width:6px;height:6px;border-radius:50%;background:var(--motoways-fog)}
+.flow-dots .d.on{background:var(--motoways-ink);width:18px;border-radius:3px}
+
+/* Lockup */
+.lockup{display:flex;align-items:center;gap:10px}
+.lockup .word{font-family:var(--motoways-font-display);font-weight:700;font-style:italic;font-size:34px;color:inherit;line-height:1}
+
+/* Bottom tab bar */
+.tabbar{
+  position:absolute;bottom:0;left:0;right:0;height:78px;
+  background:var(--motoways-paper);
+  border-top:1px solid var(--motoways-fog);
+  display:flex;justify-content:space-around;align-items:center;
+  padding:0 12px 18px;z-index:15;
+}
+.screen.dark .tabbar{background:var(--motoways-ink);border-top-color:var(--motoways-ink-soft)}
+.tab{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  flex:1;height:60px;justify-content:center;
+  font-family:var(--motoways-font-mono);font-size:9px;
+  letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--motoways-stone);cursor:pointer;
+  border-radius:12px;
+}
+.tab.active{color:var(--motoways-ink)}
+.screen.dark .tab.active{color:var(--motoways-lime)}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Permission row */
+.perm-row{
+  display:flex;align-items:center;gap:16px;padding:18px 0;
+  border-bottom:1px solid var(--motoways-fog);
+}
+.perm-icon{
+  width:48px;height:48px;border-radius:14px;
+  background:var(--motoways-fog);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.perm-icon svg{width:24px;height:24px;stroke:var(--motoways-ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Form fields */
+.field{
+  display:flex;flex-direction:column;gap:6px;margin-bottom:14px;
+}
+.field label{
+  font-family:var(--motoways-font-mono);font-size:9px;letter-spacing:0.18em;
+  text-transform:uppercase;color:var(--motoways-stone);
+}
+.field .input{
+  height:52px;border-radius:14px;background:var(--motoways-fog);
+  border:1.5px solid transparent;padding:0 18px;
+  display:flex;align-items:center;
+  font-family:var(--motoways-font-body);font-weight:600;font-size:15px;
+  color:var(--motoways-ink);
+}
+.field .input.focus{border-color:var(--motoways-ink);background:var(--motoways-paper)}
+
+/* Waypoint rail */
+.wp-rail{display:flex;flex-direction:column;gap:0;margin:8px 0}
+.wp-row{display:flex;align-items:center;gap:14px;padding:12px 0;position:relative}
+.wp-row + .wp-row::before{
+  content:"";position:absolute;left:9px;top:-12px;width:2px;height:24px;background:var(--motoways-stone);
+}
+.wp-dot{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--motoways-paper);border:3px solid var(--motoways-ink);
+  flex-shrink:0;
+}
+.wp-dot.mid{background:var(--motoways-lime);border-color:var(--motoways-lime)}
+.wp-dot.end{background:var(--motoways-ink)}
+.wp-label{flex:1}
+.wp-label .l{font-family:var(--motoways-font-mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--motoways-stone)}
+.wp-label .v{font-family:var(--motoways-font-body);font-weight:600;font-size:16px;color:var(--motoways-ink)}
+
+/* Route card */
+.route-card{
+  border-radius:18px;background:var(--motoways-paper);
+  border:1.5px solid var(--motoways-fog);padding:16px;
+  display:flex;flex-direction:column;gap:8px;cursor:pointer;
+  margin-bottom:12px;
+}
+.route-card.selected{border-color:var(--motoways-ink);background:var(--motoways-fog)}
+.route-card .row{display:flex;justify-content:space-between;align-items:baseline}
+.route-card .km{font-family:var(--motoways-font-display);font-style:italic;font-weight:700;font-size:24px;color:var(--motoways-ink)}
+.route-card .tag{
+  font-family:var(--motoways-font-mono);font-size:9px;letter-spacing:0.18em;
+  text-transform:uppercase;background:var(--motoways-ink);color:var(--motoways-paper);
+  padding:4px 8px;border-radius:6px;
+}
+.route-card .tag.lime{background:var(--motoways-lime);color:var(--motoways-ink)}
+.route-card .meta{display:flex;gap:14px;color:var(--motoways-stone);font-size:12px}
+
+/* Navigation HUD (sun-readable) */
+.nav-hud{
+  position:absolute;inset:54px 0 78px;
+  background:var(--motoways-paper);
+  display:flex;flex-direction:column;
+}
+.nav-hud .speed-block{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--motoways-paper);
+}
+.nav-hud .speed{
+  font-family:var(--motoways-font-display);font-style:italic;font-weight:700;
+  font-size:192px;line-height:0.85;letter-spacing:-0.04em;color:var(--motoways-ink);
+  text-shadow:0 0 1px var(--motoways-ink);
+}
+.nav-hud .speed-unit{
+  font-family:var(--motoways-font-mono);font-weight:500;font-size:18px;
+  letter-spacing:0.18em;color:var(--motoways-ink-soft);
+}
+.nav-hud .next-turn{
+  background:var(--motoways-ink);color:var(--motoways-paper);
+  padding:22px 24px;display:flex;align-items:center;gap:18px;
+}
+.nav-hud .next-turn .arrow{
+  width:56px;height:56px;border-radius:14px;
+  background:var(--motoways-lime);color:var(--motoways-ink);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.nav-hud .next-turn .arrow svg{width:36px;height:36px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav-hud .next-turn .meta{flex:1}
+.nav-hud .next-turn .dist{font-family:var(--motoways-font-display);font-style:italic;font-weight:700;font-size:36px;line-height:1;letter-spacing:-0.015em}
+.nav-hud .next-turn .road{font-family:var(--motoways-font-body);font-weight:600;font-size:14px;opacity:0.9;margin-top:4px}
+.nav-hud .eta-strip{
+  display:flex;justify-content:space-between;
+  background:var(--motoways-paper);color:var(--motoways-ink);
+  padding:10px 24px;border-top:1px solid var(--motoways-fog);
+}
+.nav-hud .eta-strip .col{display:flex;flex-direction:column;gap:2px}
+.nav-hud .eta-strip .l{font-family:var(--motoways-font-mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--motoways-stone)}
+.nav-hud .eta-strip .v{font-family:var(--motoways-font-display);font-style:italic;font-weight:700;font-size:20px;color:var(--motoways-ink)}
+
+/* Signal banner */
+.signal-banner{
+  position:absolute;top:54px;left:16px;right:16px;
+  border-radius:18px;padding:18px 20px;
+  display:flex;align-items:center;gap:16px;z-index:25;
+  box-shadow:0 8px 24px rgba(0,0,0,0.18);
+}
+.signal-banner.warn{background:var(--signal-warn);color:var(--motoways-ink)}
+.signal-banner.info{background:var(--signal-info);color:var(--motoways-paper)}
+.signal-banner.error{background:var(--signal-error);color:var(--motoways-paper)}
+.signal-banner.success{background:var(--signal-success);color:var(--motoways-paper)}
+.signal-banner .ic{
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;
+}
+.signal-banner.warn .ic{background:rgba(10,10,10,0.18)}
+.signal-banner .ic svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.signal-banner .txt{flex:1}
+.signal-banner .l{font-family:var(--motoways-font-mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.85}
+.signal-banner .v{font-family:var(--motoways-font-display);font-style:italic;font-weight:700;font-size:20px;letter-spacing:-0.01em}
+
+/* Stat grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--motoways-fog);border-radius:18px;overflow:hidden;margin-top:16px}
+.stat{background:var(--motoways-paper);padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.stat .l{font-family:var(--motoways-font-mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--motoways-stone)}
+.stat .v{font-family:var(--motoways-font-display);font-style:italic;font-weight:700;font-size:34px;color:var(--motoways-ink);line-height:1}
+
+/* Settings list */
+.set-list{display:flex;flex-direction:column;gap:0}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--motoways-fog);cursor:pointer}
+.set-row .l{display:flex;flex-direction:column;gap:2px}
+.set-row .l .t{font-family:var(--motoways-font-body);font-weight:600;font-size:15px;color:var(--motoways-ink)}
+.set-row .l .s{font-family:var(--motoways-font-body);font-size:11px;color:var(--motoways-stone)}
+.set-row .arrow{color:var(--motoways-stone);font-size:18px;font-weight:600}
+.toggle{
+  width:52px;height:30px;border-radius:18px;background:var(--motoways-fog);
+  position:relative;flex-shrink:0;
+}
+.toggle::after{
+  content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;
+  border-radius:50%;background:var(--motoways-paper);box-shadow:0 1px 3px rgba(0,0,0,0.15);
+  transition:left 0.15s;
+}
+.toggle.on{background:var(--motoways-ink)}
+.toggle.on::after{left:25px}
+
+/* Map placeholders */
+.map-bg{
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, rgba(122,119,112,0.08) 14px 15px),
+    repeating-linear-gradient(-45deg, transparent 0 14px, rgba(122,119,112,0.08) 14px 15px),
+    var(--motoways-fog);
+}
+.map-route{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-tip{
+  position:absolute;left:24px;bottom:104px;right:24px;
+  background:var(--motoways-ink);color:var(--motoways-paper);
+  border-radius:14px;padding:12px 16px;font-size:13px;font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.brand-tip .km{
+  font-family:var(--motoways-font-display);font-style:italic;font-weight:700;
+  font-size:18px;color:var(--motoways-lime);
+}
+
+/* Recent route row */
+.recent-row{
+  display:flex;align-items:center;gap:14px;padding:14px 0;
+  border-bottom:1px solid var(--motoways-fog);cursor:pointer;
+}
+.recent-row .dot{width:10px;height:10px;border-radius:50%;background:var(--motoways-lime)}
+.recent-row .meta{flex:1;display:flex;flex-direction:column;gap:2px}
+.recent-row .meta .t{font-weight:600;font-size:14px;color:var(--motoways-ink)}
+.recent-row .meta .s{font-size:11px;color:var(--motoways-stone)}
+.recent-row .km{font-family:var(--motoways-font-display);font-style:italic;font-weight:700;font-size:18px;color:var(--motoways-ink)}
+
+/* Avatar */
+.avatar{
+  width:84px;height:84px;border-radius:50%;
+  background:var(--motoways-fog);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--motoways-font-display);font-style:italic;font-weight:700;font-size:34px;color:var(--motoways-ink);
+}
+
+/* Sun-readable contrast helper */
+.sun-mode{background:var(--motoways-paper);color:var(--motoways-ink)}
+.sun-mode .speed{text-shadow:none}
+
+/* Flow nav (debug — show all 6 entries) */
+.flow-nav{
+  position:fixed;left:0;right:0;bottom:0;
+  background:#111;color:#fafaf7;
+  padding:10px 12px;
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+  font-family:var(--motoways-font-mono);font-size:10px;letter-spacing:0.12em;
+  z-index:100;
+}
+.flow-nav button{
+  background:#222;color:#fafaf7;border:1px solid #333;
+  padding:6px 10px;border-radius:6px;font-family:inherit;font-size:10px;cursor:pointer;
+}
+.flow-nav button.active{background:var(--motoways-lime);color:#0a0a0a;border-color:var(--motoways-lime)}
+
+/* Curve illustration */
+.curve-illu{
+  position:absolute;left:24px;right:24px;top:140px;height:280px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+@media (max-width:440px){
+  body{padding:0}
+  .phone{width:100vw;height:100vh;min-height:600px;border-radius:0;box-shadow:none;border:none}
+  .notch{display:none}
+  .status-bar{display:none}
+  .screen{padding-top:18px}
+  .flow-nav{font-size:9px}
+  .legend{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="legend">
+  Motoways MVP — clickable prototype · Brand v3.0 · iPhone 14 Pro 393×852<br>
+  6 flows · klikni na CTA pro průchod · spodní lišta přepíná flow přímo
+</div>
+
+<div class="phone" id="phone">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <div>9:41</div>
+    <div class="right"><span>5G</span><span>•</span><span>87%</span></div>
+  </div>
+
+  <!-- ============ 1. ONBOARDING ============ -->
+  <section class="screen paper on" data-flow="onboarding" data-id="onb-1">
+    <div class="wrap" style="justify-content:center;align-items:center;text-align:center;gap:32px">
+      <div class="lockup" style="flex-direction:column;gap:18px">
+        <svg width="120" height="120" viewBox="0 0 200 200" aria-hidden="true">
+          <polyline points="45,118 71,25 100,90 129,25 155,118" fill="none" stroke="var(--motoways-ink-soft)" stroke-width="20" stroke-opacity="0.16" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <polyline points="45,118 71,25 100,90 129,25 155,118" fill="none" stroke="var(--motoways-ink-soft)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <circle cx="45" cy="118" r="5.7" fill="#ffffff" stroke="var(--motoways-ink-soft)" stroke-width="2.1"></circle>
+          <circle cx="155" cy="118" r="5.7" fill="var(--motoways-ink)" stroke="var(--motoways-ink)" stroke-width="2.1"></circle>
+          <circle cx="100" cy="90" r="5.7" fill="var(--motoways-lime)" stroke="var(--motoways-ink)" stroke-width="2.1"></circle>
+        </svg>
+        <div class="display" style="font-size:64px">motoways</div>
+      </div>
+      <div class="body-ink" style="max-width:280px;font-size:15px;line-height:1.4">
+        Tvoje cesta. Tvoje tempo. Žádné kompromisy s bezpečím.
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:10px;padding:0 12px">
+        <button class="cta lime" data-goto="onb-2">Začít</button>
+        <button class="cta ghost" data-goto="onb-3">Už mám účet</button>
+      </div>
+      <div class="eyebrow" style="margin-top:8px">v 1.0 · brand v3.0</div>
+    </div>
+  </section>
+
+  <section class="screen paper" data-flow="onboarding" data-id="onb-2">
+    <div class="topbar"><button class="back" data-goto="onb-1">←</button><div class="eyebrow">krok 1 ze 2</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div class="flow-dots"><div class="d on"></div><div class="d"></div></div>
+      <div class="h1">Povol pár věcí.</div>
+      <div class="body" style="margin-top:10px;margin-bottom:20px">Bez nich aplikace nemůže navádět ani upozorňovat na nebezpečí.</div>
+
+      <div class="perm-row">
+        <div class="perm-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="3"/><path d="M12 21s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13z"/></svg></div>
+        <div style="flex:1"><div class="h3">Poloha (GPS)</div><div class="body">Plánování, navigace, statistiky jízdy.</div></div>
+        <div class="toggle on"></div>
+      </div>
+      <div class="perm-row">
+        <div class="perm-icon"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9z"/><path d="M9 21a3 3 0 0 0 6 0"/></svg></div>
+        <div style="flex:1"><div class="h3">Notifikace</div><div class="body">Bezpečnostní upozornění během jízdy.</div></div>
+        <div class="toggle on"></div>
+      </div>
+      <div class="perm-row" style="border:none">
+        <div class="perm-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
+        <div style="flex:1"><div class="h3">Pohyb a fitness</div><div class="body">Pro detekci stylu jízdy a varování.</div></div>
+        <div class="toggle on"></div>
+      </div>
+
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="cta" data-goto="onb-3">Pokračovat</button>
+        <button class="cta ghost" data-goto="onb-3">Nastavit později</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen paper" data-flow="onboarding" data-id="onb-3">
+    <div class="topbar"><button class="back" data-goto="onb-2">←</button><div class="eyebrow">krok 2 ze 2</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div class="flow-dots"><div class="d"></div><div class="d on"></div></div>
+      <div class="h1">Tvůj účet.</div>
+      <div class="body" style="margin-top:10px;margin-bottom:24px">Trasy a statistiky se synchronizují mezi zařízeními.</div>
+
+      <div class="field">
+        <label>E-mail</label>
+        <div class="input focus">jiri@motoways.cz</div>
+      </div>
+      <div class="field">
+        <label>Heslo</label>
+        <div class="input">••••••••</div>
+      </div>
+
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="cta lime" data-goto="route-1">Vytvořit účet</button>
+        <button class="cta ghost" data-goto="route-1">Pokračovat jako host</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. ROUTE PLANNING ============ -->
+  <section class="screen paper" data-flow="route" data-id="route-1">
+    <div class="topbar">
+      <div class="lockup">
+        <svg width="32" height="32" viewBox="0 0 200 200" aria-hidden="true">
+          <polyline points="45,118 71,25 100,90 129,25 155,118" fill="none" stroke="var(--motoways-ink-soft)" stroke-width="20" stroke-opacity="0.16" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <polyline points="45,118 71,25 100,90 129,25 155,118" fill="none" stroke="var(--motoways-ink-soft)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <circle cx="100" cy="90" r="6" fill="var(--motoways-lime)"></circle>
+        </svg>
+        <div class="word" style="font-size:22px">motoways</div>
+      </div>
+      <div class="menu" style="cursor:pointer" data-goto="set-1">≡</div>
+    </div>
+    <div class="wrap">
+      <div class="h1" style="margin-top:8px">Kam dnes?</div>
+
+      <div class="field" style="margin-top:18px;margin-bottom:4px">
+        <div class="input focus" style="background:var(--motoways-fog)" data-goto="route-2">
+          <span style="color:var(--motoways-stone);font-weight:400">Vyhledej cíl nebo trasu…</span>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:24px;margin-bottom:6px">poslední trasy</div>
+
+      <div class="recent-row" data-goto="route-2">
+        <span class="dot" style="background:var(--motoways-lime)"></span>
+        <div class="meta"><div class="t">Praha → Karlštejn</div><div class="s">včera · 1 h 12 min</div></div>
+        <div class="km">42 km</div>
+      </div>
+      <div class="recent-row" data-goto="route-2">
+        <span class="dot" style="background:var(--motoways-lime)"></span>
+        <div class="meta"><div class="t">Brno → Pálava</div><div class="s">před 3 dny · 1 h 48 min</div></div>
+        <div class="km">73 km</div>
+      </div>
+      <div class="recent-row" data-goto="route-2" style="border:none">
+        <span class="dot" style="background:var(--motoways-lime)"></span>
+        <div class="meta"><div class="t">Olomouc → Jeseník</div><div class="s">minulý týden · 2 h 06 min</div></div>
+        <div class="km">95 km</div>
+      </div>
+
+      <div style="margin-top:auto;display:flex;gap:10px">
+        <button class="cta ghost sm" style="flex:1" data-goto="route-2">Naplánovat trasu</button>
+        <button class="cta sm" style="flex:1" data-goto="nav-1">Pokračovat v jízdě</button>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab active" data-goto="route-1"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>trasa</div>
+      <div class="tab" data-goto="nav-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>jet</div>
+      <div class="tab" data-goto="sum-1"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>výjezdy</div>
+      <div class="tab" data-goto="set-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>nastavení</div>
+    </div>
+  </section>
+
+  <section class="screen paper" data-flow="route" data-id="route-2">
+    <div class="topbar"><button class="back" data-goto="route-1">←</button><div class="eyebrow">trasa</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div class="h2" style="margin-top:4px">Naplánuj jízdu</div>
+
+      <div class="wp-rail">
+        <div class="wp-row">
+          <div class="wp-dot"></div>
+          <div class="wp-label"><div class="l">start</div><div class="v">Praha, U Plynárny</div></div>
+        </div>
+        <div class="wp-row">
+          <div class="wp-dot mid"></div>
+          <div class="wp-label"><div class="l">průjezd</div><div class="v">Karlštejn</div></div>
+        </div>
+        <div class="wp-row">
+          <div class="wp-dot end"></div>
+          <div class="wp-label"><div class="l">cíl</div><div class="v">Křivoklát</div></div>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:18px;margin-bottom:6px">3 alternativy</div>
+
+      <div class="route-card selected" data-goto="route-3">
+        <div class="row"><div class="km">68 km</div><div class="tag lime">doporučeno</div></div>
+        <div class="meta"><span>1 h 42 min</span><span>·</span><span>klikatá</span><span>·</span><span>3 zatáčky</span></div>
+      </div>
+      <div class="route-card" data-goto="route-3">
+        <div class="row"><div class="km">52 km</div><div class="tag">nejrychlejší</div></div>
+        <div class="meta"><span>1 h 08 min</span><span>·</span><span>přímá</span></div>
+      </div>
+      <div class="route-card" data-goto="route-3">
+        <div class="row"><div class="km">94 km</div><div class="tag">scénická</div></div>
+        <div class="meta"><span>2 h 24 min</span><span>·</span><span>údolí</span><span>·</span><span>vyhlídky</span></div>
+      </div>
+
+      <div style="margin-top:auto"><button class="cta lime" data-goto="route-3">Vybrat trasu</button></div>
+    </div>
+  </section>
+
+  <section class="screen paper" data-flow="route" data-id="route-3">
+    <div class="topbar"><button class="back" data-goto="route-2">←</button><div class="eyebrow">náhled</div><div class="menu"></div></div>
+    <div style="position:relative;flex:1;display:flex;flex-direction:column">
+      <div style="position:relative;height:420px;margin:8px 20px 0;border-radius:18px;overflow:hidden;background:var(--motoways-fog)">
+        <div class="map-bg"></div>
+        <svg viewBox="0 0 400 420" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+          <path d="M40 380 C 100 320, 120 200, 200 220 S 320 80, 360 40" fill="none" stroke="var(--motoways-ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M40 380 C 100 320, 120 200, 200 220 S 320 80, 360 40" fill="none" stroke="var(--motoways-lime)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="40" cy="380" r="11" fill="var(--motoways-paper)" stroke="var(--motoways-ink)" stroke-width="4"></circle>
+          <circle cx="200" cy="220" r="11" fill="var(--motoways-lime)" stroke="var(--motoways-ink)" stroke-width="2"></circle>
+          <circle cx="360" cy="40" r="11" fill="var(--motoways-ink)"></circle>
+        </svg>
+      </div>
+      <div class="wrap">
+        <div style="display:flex;justify-content:space-between;margin-top:10px">
+          <div><div class="eyebrow">vzdálenost</div><div class="h2">68 km</div></div>
+          <div><div class="eyebrow">čas</div><div class="h2">1:42</div></div>
+          <div><div class="eyebrow">tempo</div><div class="h2">klid</div></div>
+        </div>
+        <div class="body" style="margin-top:14px">3 sledovaná místa: ostrá zatáčka u Berouna, 80 km/h úsek, hustá doprava v centru.</div>
+        <div style="margin-top:auto"><button class="cta lime" data-goto="nav-1">Jet</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. LIVE NAVIGATION (sun-readable) ============ -->
+  <section class="screen sun-mode" data-flow="nav" data-id="nav-1">
+    <div class="topbar" style="background:transparent">
+      <button class="back" data-goto="route-3">←</button>
+      <div class="eyebrow" style="color:var(--motoways-ink-soft)">motorka mode · slunce</div>
+      <div class="menu" style="color:var(--motoways-ink-soft)" data-goto="nav-2">⚠</div>
+    </div>
+    <div class="nav-hud">
+      <div class="next-turn">
+        <div class="arrow">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
+        </div>
+        <div class="meta">
+          <div class="dist">320 m</div>
+          <div class="road">vpravo na II/116 → Karlštejn</div>
+        </div>
+      </div>
+      <div class="speed-block">
+        <div class="speed">72</div>
+        <div class="speed-unit">km/h</div>
+      </div>
+      <div class="eta-strip">
+        <div class="col"><div class="l">cíl</div><div class="v">12:43</div></div>
+        <div class="col"><div class="l">zbývá</div><div class="v">38 km</div></div>
+        <div class="col"><div class="l">průjezd</div><div class="v">Karlštejn</div></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" data-goto="route-1"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>trasa</div>
+      <div class="tab active" data-goto="nav-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>jet</div>
+      <div class="tab" data-goto="saf-1"><svg viewBox="0 0 24 24"><path d="M12 3l9 4v6c0 5-4 8-9 8s-9-3-9-8V7l9-4z"/></svg>varování</div>
+      <div class="tab" data-goto="sum-1"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>výjezdy</div>
+    </div>
+  </section>
+
+  <section class="screen sun-mode" data-flow="nav" data-id="nav-2">
+    <div class="signal-banner warn">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+      <div class="txt"><div class="l">průjezd · 280 m</div><div class="v">ostrá zatáčka</div></div>
+    </div>
+    <div class="nav-hud">
+      <div class="speed-block">
+        <div class="speed">82</div>
+        <div class="speed-unit">km/h · zpomal</div>
+      </div>
+      <div class="eta-strip">
+        <div class="col"><div class="l">limit</div><div class="v">50</div></div>
+        <div class="col"><div class="l">zbývá</div><div class="v">38 km</div></div>
+        <div class="col"><div class="l">cíl</div><div class="v">12:45</div></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" data-goto="route-1"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>trasa</div>
+      <div class="tab active" data-goto="nav-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>jet</div>
+      <div class="tab" data-goto="saf-1"><svg viewBox="0 0 24 24"><path d="M12 3l9 4v6c0 5-4 8-9 8s-9-3-9-8V7l9-4z"/></svg>varování</div>
+      <div class="tab" data-goto="sum-1"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>výjezdy</div>
+    </div>
+  </section>
+
+  <!-- ============ 4. SAFETY WARNINGS ============ -->
+  <section class="screen paper" data-flow="safety" data-id="saf-1">
+    <div class="topbar"><button class="back" data-goto="nav-2">←</button><div class="eyebrow">aktivní varování</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div class="h1" style="margin-top:8px;margin-bottom:18px">Co teď sledujeme.</div>
+
+      <div class="signal-banner warn" style="position:static;margin-bottom:12px;box-shadow:none">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12c4-7 14-7 18 0M3 12c4 7 14 7 18 0"/></svg></div>
+        <div class="txt"><div class="l">průjezd · 280 m</div><div class="v">ostrá zatáčka · doporučeno 50</div></div>
+      </div>
+      <div class="signal-banner info" style="position:static;margin-bottom:12px;box-shadow:none">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div>
+        <div class="txt"><div class="l">úsek 1,4 km</div><div class="v">rychlostní limit · 80</div></div>
+      </div>
+      <div class="signal-banner error" style="position:static;margin-bottom:12px;box-shadow:none" data-goto="saf-2">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+        <div class="txt"><div class="l">před tebou · 1,2 km</div><div class="v">olej na vozovce</div></div>
+      </div>
+      <div class="signal-banner success" style="position:static;box-shadow:none">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
+        <div class="txt"><div class="l">teplota vozovky</div><div class="v">suchá · 18 °C</div></div>
+      </div>
+
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="cta" data-goto="nav-1">Zpět na navigaci</button>
+        <button class="cta ghost" data-goto="set-2">Nastavit varování</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen dark" data-flow="safety" data-id="saf-2">
+    <div class="topbar"><button class="back" data-goto="saf-1" style="border-color:var(--motoways-paper)">←</button><div class="eyebrow" style="color:var(--motoways-paper)">nebezpečí</div><div class="menu"></div></div>
+    <div class="wrap" style="color:var(--motoways-paper)">
+      <div class="signal-banner error" style="position:static;margin-bottom:18px;box-shadow:none">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+        <div class="txt"><div class="l">před tebou · 1,2 km</div><div class="v">olej na vozovce</div></div>
+      </div>
+      <div class="display" style="font-size:64px;color:var(--motoways-lime);line-height:1">Zpomal.</div>
+      <div class="body" style="color:var(--motoways-paper);margin-top:14px;font-size:14px">Hlášení z předchozí jízdy před 6 minutami. Po 200 m je další zpráva s aktualizací.</div>
+
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="cta lime" data-goto="nav-1">Rozumím</button>
+        <button class="cta ghost" data-goto="saf-1" style="border-color:var(--motoways-paper);color:var(--motoways-paper)">Nahlásit chybu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. POST-RIDE SUMMARY ============ -->
+  <section class="screen paper" data-flow="summary" data-id="sum-1">
+    <div class="topbar"><button class="back" data-goto="route-1">←</button><div class="eyebrow">výjezd · 12. 5. 2026</div><div class="menu">⤴</div></div>
+    <div class="wrap" style="padding-bottom:88px">
+      <div class="eyebrow" style="margin-top:6px">souhrn jízdy</div>
+      <div class="h1" style="margin-top:6px">Praha → Křivoklát</div>
+      <div class="body" style="margin-top:6px">přes Karlštejn · 1 h 42 min</div>
+
+      <div style="position:relative;height:160px;margin-top:16px;border-radius:18px;overflow:hidden;background:var(--motoways-fog)">
+        <div class="map-bg"></div>
+        <svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+          <path d="M30 140 C 90 110, 110 50, 200 70 S 320 130, 370 30" fill="none" stroke="var(--motoways-ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M30 140 C 90 110, 110 50, 200 70 S 320 130, 370 30" fill="none" stroke="var(--motoways-lime)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="30" cy="140" r="8" fill="var(--motoways-paper)" stroke="var(--motoways-ink)" stroke-width="3"></circle>
+          <circle cx="200" cy="70" r="8" fill="var(--motoways-lime)" stroke="var(--motoways-ink)" stroke-width="2"></circle>
+          <circle cx="370" cy="30" r="8" fill="var(--motoways-ink)"></circle>
+        </svg>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="l">vzdálenost</div><div class="v">68 km</div></div>
+        <div class="stat"><div class="l">čas</div><div class="v">1:42</div></div>
+        <div class="stat"><div class="l">max</div><div class="v">112 km/h</div></div>
+        <div class="stat"><div class="l">průměr</div><div class="v">68 km/h</div></div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--motoways-fog);border-bottom:1px solid var(--motoways-fog)" data-goto="sum-2">
+        <div><div class="eyebrow">nahlášená místa</div><div class="h3" style="margin-top:4px">3 varování · 1 sdíleno</div></div>
+        <div style="color:var(--motoways-stone);font-weight:600">→</div>
+      </div>
+
+      <div style="margin-top:auto;display:flex;gap:10px">
+        <button class="cta ghost sm" style="flex:1" data-goto="sum-2">Detail</button>
+        <button class="cta lime sm" style="flex:1" data-goto="route-1">Hotovo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen paper" data-flow="summary" data-id="sum-2">
+    <div class="topbar"><button class="back" data-goto="sum-1">←</button><div class="eyebrow">detail</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div class="h2" style="margin-top:4px">Klíčové úseky</div>
+      <div class="recent-row">
+        <span class="dot" style="background:var(--signal-warn)"></span>
+        <div class="meta"><div class="t">Zatáčka u Berouna</div><div class="s">prošla · doporučeno 50, ty 48</div></div>
+        <div class="km" style="font-size:14px;color:var(--signal-success)">✓</div>
+      </div>
+      <div class="recent-row">
+        <span class="dot" style="background:var(--signal-info)"></span>
+        <div class="meta"><div class="t">Limit 80, úsek 1,4 km</div><div class="s">prošla · průměr 76</div></div>
+        <div class="km" style="font-size:14px;color:var(--signal-success)">✓</div>
+      </div>
+      <div class="recent-row" style="border:none">
+        <span class="dot" style="background:var(--signal-error)"></span>
+        <div class="meta"><div class="t">Olej · sdíleno tebou</div><div class="s">12:18 · 1,2 km po startu</div></div>
+        <div class="km" style="font-size:14px;color:var(--motoways-stone)">›</div>
+      </div>
+
+      <div class="stat-grid" style="margin-top:18px">
+        <div class="stat"><div class="l">v zatáčkách</div><div class="v">22 min</div></div>
+        <div class="stat"><div class="l">v rovině</div><div class="v">1:20</div></div>
+        <div class="stat"><div class="l">stoupání</div><div class="v">640 m</div></div>
+        <div class="stat"><div class="l">klesání</div><div class="v">510 m</div></div>
+      </div>
+
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="cta" data-goto="sum-1">Zpět na souhrn</button>
+        <button class="cta ghost" data-goto="route-1">Naplánovat další</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. SETTINGS ============ -->
+  <section class="screen paper" data-flow="settings" data-id="set-1">
+    <div class="topbar"><button class="back" data-goto="route-1">←</button><div class="eyebrow">nastavení</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div style="display:flex;align-items:center;gap:16px;margin:8px 0 18px">
+        <div class="avatar">JM</div>
+        <div>
+          <div class="h2">Jiří Matela</div>
+          <div class="body">člen od 2026 · 12 výjezdů</div>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-bottom:4px">jízda</div>
+      <div class="set-list">
+        <div class="set-row" data-goto="set-2">
+          <div class="l"><div class="t">Mount a audio</div><div class="s">RAM mount · Cardo Bluetooth</div></div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="set-row" data-goto="set-3">
+          <div class="l"><div class="t">Offline mapy</div><div class="s">CZ · 1,2 GB · staženo</div></div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="set-row">
+          <div class="l"><div class="t">Motorka mode</div><div class="s">velký HUD · vždy zapnuto</div></div>
+          <div class="toggle on"></div>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:16px;margin-bottom:4px">účet</div>
+      <div class="set-list">
+        <div class="set-row">
+          <div class="l"><div class="t">Profil</div><div class="s">e-mail, jméno, foto</div></div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="set-row">
+          <div class="l"><div class="t">Soukromí</div><div class="s">sdílení trasy: vypnuto</div></div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="set-row" style="border:none">
+          <div class="l"><div class="t">O aplikaci</div><div class="s">v 1.0 · brand v3.0</div></div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" data-goto="route-1"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>trasa</div>
+      <div class="tab" data-goto="nav-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>jet</div>
+      <div class="tab" data-goto="sum-1"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>výjezdy</div>
+      <div class="tab active" data-goto="set-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8"/></svg>nastavení</div>
+    </div>
+  </section>
+
+  <section class="screen paper" data-flow="settings" data-id="set-2">
+    <div class="topbar"><button class="back" data-goto="set-1">←</button><div class="eyebrow">mount a audio</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div class="h2" style="margin-top:4px">Mount</div>
+      <div class="set-list">
+        <div class="set-row">
+          <div class="l"><div class="t">RAM X-Grip</div><div class="s">spárováno · řidítka</div></div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="set-row">
+          <div class="l"><div class="t">Vibrace v zatáčce</div><div class="s">při překročení limitu</div></div>
+          <div class="toggle on"></div>
+        </div>
+      </div>
+
+      <div class="h2" style="margin-top:24px">Audio</div>
+      <div class="set-list">
+        <div class="set-row">
+          <div class="l"><div class="t">Cardo Packtalk</div><div class="s">spárováno · 87% baterie</div></div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="set-row">
+          <div class="l"><div class="t">Hlasové pokyny</div><div class="s">tichý hlas v helmě</div></div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="set-row" style="border:none">
+          <div class="l"><div class="t">Hudba ztlumit</div><div class="s">při varování</div></div>
+          <div class="toggle on"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto"><button class="cta" data-goto="set-1">Hotovo</button></div>
+    </div>
+  </section>
+
+  <section class="screen paper" data-flow="settings" data-id="set-3">
+    <div class="topbar"><button class="back" data-goto="set-1">←</button><div class="eyebrow">offline mapy</div><div class="menu"></div></div>
+    <div class="wrap">
+      <div class="h2" style="margin-top:4px">Stažené regiony</div>
+
+      <div class="set-list">
+        <div class="set-row">
+          <div class="l"><div class="t">Česko</div><div class="s">1,2 GB · aktualizováno 12. 5.</div></div>
+          <div class="arrow" style="color:var(--signal-success);font-size:14px">✓</div>
+        </div>
+        <div class="set-row">
+          <div class="l"><div class="t">Slovensko</div><div class="s">820 MB · aktualizováno 9. 5.</div></div>
+          <div class="arrow" style="color:var(--signal-success);font-size:14px">✓</div>
+        </div>
+        <div class="set-row" style="border:none">
+          <div class="l"><div class="t">Rakousko (Alpy)</div><div class="s">1,8 GB · ke stažení</div></div>
+          <div class="arrow">↓</div>
+        </div>
+      </div>
+
+      <div class="brand-tip" style="position:static;margin-top:18px">
+        <div style="flex:1">Tipy pro výjezd 2. 6.<br><span style="font-size:11px;opacity:0.8">Pálava + Mikulov</span></div>
+        <div class="km">410 MB</div>
+      </div>
+
+      <div style="margin-top:auto;display:flex;gap:10px">
+        <button class="cta ghost sm" style="flex:1" data-goto="set-1">Zavřít</button>
+        <button class="cta sm" style="flex:1" data-goto="set-1">Stáhnout vše</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="flow-nav" id="flowNav">
+  <button data-goto="onb-1">1 · onboarding</button>
+  <button data-goto="route-1">2 · trasa</button>
+  <button data-goto="nav-1">3 · navigace</button>
+  <button data-goto="saf-1">4 · varování</button>
+  <button data-goto="sum-1">5 · souhrn</button>
+  <button data-goto="set-1">6 · nastavení</button>
+</nav>
+
+<script>
+(function(){
+  const screens = document.querySelectorAll('.screen');
+  const flowNav = document.querySelectorAll('#flowNav button');
+  function go(id){
+    screens.forEach(s => s.classList.toggle('on', s.dataset.id === id));
+    const cur = document.querySelector('.screen.on');
+    if (cur){
+      const flow = cur.dataset.flow;
+      flowNav.forEach(b => {
+        b.classList.toggle('active',
+          (b.dataset.goto.startsWith('onb') && flow==='onboarding') ||
+          (b.dataset.goto.startsWith('route') && flow==='route') ||
+          (b.dataset.goto.startsWith('nav') && flow==='nav') ||
+          (b.dataset.goto.startsWith('saf') && flow==='safety') ||
+          (b.dataset.goto.startsWith('sum') && flow==='summary') ||
+          (b.dataset.goto.startsWith('set') && flow==='settings')
+        );
+      });
+      if (history.replaceState){ history.replaceState(null, '', '#'+id); }
+    }
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  document.addEventListener('click', function(e){
+    let el = e.target;
+    while(el && el !== document.body){
+      if (el.dataset && el.dataset.goto){ go(el.dataset.goto); e.preventDefault(); return; }
+      el = el.parentElement;
+    }
+  });
+  const initial = (location.hash || '').replace('#','') || 'onb-1';
+  go(initial);
+  window.addEventListener('hashchange', function(){
+    const id = (location.hash || '').replace('#','') || 'onb-1';
+    go(id);
+  });
+})();
+</script>
+
+</body>
+</html>
